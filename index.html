@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Flavored Cut (Kaon Ta) POS</title>
+  <style>
+    :root {
+      --primary: #1f6b47;
+      --primary-dark: #154d32;
+      --primary-light: #e6f4ec;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --border: #d8e0dc;
+      --text: #1b2420;
+      --muted: #5c6b64;
+      --danger: #c62828;
+      --danger-light: #fdecea;
+      --success: #1b7f46;
+      --success-light: #e6f6ec;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+    }
+
+    button {
+      cursor: pointer;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== LOGIN SCREEN ===== */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(160deg, var(--primary-dark) 0%, var(--primary) 60%, #2a8559 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 24px 20px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      text-align: center;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .login-card h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--primary-dark);
+    }
+
+    .login-sub {
+      margin: 4px 0 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 14px 0 10px;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: transparent;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--primary);
+      transform: scale(1.1);
+    }
+
+    .login-error {
+      min-height: 20px;
+      font-size: 13px;
+      color: var(--danger);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+
+    .key-btn {
+      min-height: 54px;
+      font-size: 22px;
+      font-weight: 700;
+      background: #f2f5f3;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .key-btn:active {
+      background: var(--primary-light);
+    }
+
+    .key-btn.action-key {
+      font-size: 15px;
+      background: var(--accent-light);
+      color: #8a4b04;
+      border-color: #f3d28c;
+    }
+
+    .key-btn.enter-key {
+      font-size: 15px;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .remember-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      background: #f8faf9;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .remember-box input {
+      width: 18px;
+      height: 18px;
+      margin: 1px 0 0;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .version-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px 0 4px;
+    }
+
+    .login-card .version-footer {
+      padding-top: 12px;
+    }
+
+    /* ===== TOP HEADER BAR ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .receipt-chip {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tab {
+      min-height: 38px;
+      padding: 0 12px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .pill-tab.active {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+
+    .icon-btn {
+      min-height: 38px;
+      min-width: 38px;
+      padding: 0 10px;
+      font-size: 15px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-radius: 999px;
+    }
+
+    .user-badge {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--primary-dark);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .btn-exit {
+      min-height: 38px;
+      padding: 0 12px;
+      font-size: 13px;
+      background: var(--danger);
+      color: #fff;
+      border-radius: 999px;
+    }
+
+    /* ===== MAIN SPLIT-PANE POS LAYOUT ===== */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+      gap: 14px;
+      padding: 14px;
+      max-width: 1440px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    /* LEFT: CATALOG */
+    .catalog-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      border-radius: var(--radius) var(--radius) 0 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f9fbfa;
+      min-width: 0;
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cat-pill {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+      white-space: nowrap;
+      border-radius: 999px;
+      background: #eef3f0;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .item-grid-wrap {
+      padding: 12px;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .item-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .item-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .item-stock {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .item-stock.low {
+      color: var(--danger);
+    }
+
+    .btn-add {
+      width: 100%;
+      min-height: 40px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #b6dac7;
+      font-size: 14px;
+    }
+
+    .btn-add:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* RIGHT: CART & PAYMENT */
+    .cart-panel {
+      padding: 14px;
+      position: sticky;
+      top: 72px;
+    }
+
+    .cart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .cart-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .my-today-badge {
+      background: var(--accent-light);
+      color: #8a4b04;
+      border: 1px solid #f3d28c;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .field-row {
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      min-width: 0;
+    }
+
+    .cart-list {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      background: #fafcfb;
+      margin-bottom: 10px;
+    }
+
+    .cart-empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 8px;
+      font-size: 14px;
+    }
+
+    .cart-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-bottom: 1px solid #e6ece9;
+    }
+
+    .cart-row:last-child { border-bottom: none; }
+
+    .cart-row-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .cart-row-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .qty-btn {
+      min-height: 34px;
+      width: 34px;
+      padding: 0;
+      background: #e9efec;
+      color: var(--text);
+      font-size: 16px;
+      border-radius: 8px;
+    }
+
+    .qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .cart-row-amt {
+      font-weight: 800;
+      font-size: 14px;
+      min-width: 64px;
+      text-align: right;
+    }
+
+    .total-bar {
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .quick-tenders {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .qt-btn {
+      min-height: 38px;
+      padding: 0 4px;
+      font-size: 12px;
+      background: #eef3f0;
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+    }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pay-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .pay-box input {
+      width: 100%;
+      padding: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .sukli-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--success-light);
+      color: var(--success);
+      border: 1px solid #b8e3c7;
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .sukli-bar.short {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: #f3c2be;
+    }
+
+    .cart-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+    }
+
+    .btn-clear {
+      background: #eef1ef;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-save {
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .btn-save:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-last-receipt {
+      width: 100%;
+      margin-top: 8px;
+      background: var(--accent-light);
+      color: #8a4b04;
+      border: 1px solid #f3d28c;
+      font-size: 14px;
+    }
+
+    .btn-admin-small {
+      min-height: 28px;
+      padding: 0 8px;
+      font-size: 11px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 6px;
+    }
+
+    /* ===== SALES HISTORY VIEW ===== */
+    .history-wrap {
+      max-width: 1440px;
+      margin: 14px auto;
+      padding: 0 14px;
+    }
+
+    .history-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .filter-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: #f5f9f7;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #e6ece9;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #eef3f0;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .badge-active {
+      background: var(--success-light);
+      color: var(--success);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-void {
+      background: var(--danger-light);
+      color: var(--danger);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .btn-tbl {
+      min-height: 30px;
+      padding: 0 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      margin-right: 4px;
+    }
+
+    .btn-tbl-view { background: var(--primary-light); color: var(--primary-dark); }
+    .btn-tbl-void { background: var(--danger-light); color: var(--danger); }
+
+    /* ===== MODALS & TOAST ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .modal-actions button { flex: 1; }
+
+    /* 58mm Thermal Receipt Style */
+    #receipt-area {
+      width: 100%;
+      max-width: 280px;
+      margin: 0 auto;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      color: #000;
+      background: #fff;
+      border: 1px dashed #999;
+      padding: 12px;
+    }
+
+    .rc-center { text-align: center; }
+    .rc-bold { font-weight: 700; }
+    .rc-hr { border-top: 1px dashed #000; margin: 6px 0; }
+    .rc-row { display: flex; justify-content: space-between; gap: 6px; margin: 2px 0; }
+    .rc-note {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1b2420;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 200;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--success); }
+
+    /* ===== MOBILE RESPONSIVE (INDEPENDENT ITEM SCROLL) ===== */
+    @media (max-width: 960px) {
+      .pos-layout {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .item-grid-wrap {
+        max-height: 52vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+      }
+
+      .item-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .cart-panel {
+        position: static;
+      }
+
+      .quick-tenders {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .topbar {
+        padding: 8px 10px;
+      }
+
+      .app-title { font-size: 15px; }
+    }
+
+    /* ===== PRINT ISOLATION (58mm THERMAL) ===== */
+    @media print {
+      body * { visibility: hidden !important; }
+      #receipt-area, #receipt-area * { visibility: visible !important; }
+      #receipt-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 58mm;
+        max-width: 58mm;
+        border: none;
+        padding: 2mm;
+        margin: 0;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <section id="login-screen">
+    <div class="login-card">
+      <div class="brand-badge">KAON TA • POS</div>
+      <h1>Flavored Cut</h1>
+      <p class="login-sub">Enter your 6-digit staff PIN to continue</p>
+
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <div class="login-error" id="login-error"></div>
+
+      <div class="keypad">
+        <button type="button" class="key-btn" onclick="pressDigit('1')">1</button>
+        <button type="button" class="key-btn" onclick="pressDigit('2')">2</button>
+        <button type="button" class="key-btn" onclick="pressDigit('3')">3</button>
+        <button type="button" class="key-btn" onclick="pressDigit('4')">4</button>
+        <button type="button" class="key-btn" onclick="pressDigit('5')">5</button>
+        <button type="button" class="key-btn" onclick="pressDigit('6')">6</button>
+        <button type="button" class="key-btn" onclick="pressDigit('7')">7</button>
+        <button type="button" class="key-btn" onclick="pressDigit('8')">8</button>
+        <button type="button" class="key-btn" onclick="pressDigit('9')">9</button>
+        <button type="button" class="key-btn action-key" onclick="clearPin()">Clear</button>
+        <button type="button" class="key-btn" onclick="pressDigit('0')">0</button>
+        <button type="button" class="key-btn action-key" onclick="backspacePin()">⌫</button>
+      </div>
+
+      <button type="button" class="key-btn enter-key" id="btn-login" style="width:100%; margin-bottom:12px;" onclick="submitPin()">
+        Login
+      </button>
+
+      <label class="remember-box">
+        <input type="checkbox" id="remember-me">
+        <span><strong>Remember me on this device.</strong> Leave unchecked on shared, cashier, or company devices to prevent unauthorized access.</span>
+      </label>
+
+      <div class="version-footer">Flavored Cut (Kaon Ta) POS • v2.0</div>
+    </div>
+  </section>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="app-title">Flavored Cut (Kaon Ta)</div>
+        <div class="receipt-chip" id="header-receipt">Receipt #-----</div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="pill-tab active" id="tab-pos" onclick="switchTab('pos')">Receipt</button>
+        <button type="button" class="pill-tab" id="tab-history" onclick="switchTab('history')">Sales History</button>
+        <button type="button" class="icon-btn" title="Refresh" onclick="loadInitialData()">↻</button>
+        <span class="user-badge" id="user-badge">USER</span>
+        <button type="button" class="btn-exit" onclick="logout()">Exit</button>
+      </div>
+    </header>
+
+    <!-- POS VIEW -->
+    <main id="view-pos" class="pos-layout">
+      <!-- LEFT: ITEM CATALOG -->
+      <section class="panel">
+        <div class="catalog-head">
+          <div class="search-row">
+            <input type="text" id="item-search" class="search-input" placeholder="Search items..." oninput="renderItems()">
+          </div>
+          <div class="cat-pills" id="cat-pills"></div>
+        </div>
+        <div class="item-grid-wrap">
+          <div class="item-grid" id="item-grid">
+            <div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--muted);">Loading menu...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: CART & PAYMENT -->
+      <aside class="panel cart-panel">
+        <div class="cart-top">
+          <div class="cart-title" id="cart-receipt-no">Receipt #-----</div>
+          <div class="my-today-badge" id="my-today-badge">My Today: ₱0.00</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-label">
+            <span>Date (MM-DD-YYYY)</span>
+          </div>
+          <input type="date" id="tx-date" class="field-input">
+        </div>
+
+        <div class="field-row">
+          <div class="field-label">
+            <span>Customer / Client</span>
+            <button type="button" class="btn-admin-small hidden" id="btn-add-client" onclick="openClientModal()">+ Register Client</button>
+          </div>
+          <select id="tx-client" class="field-select"></select>
+        </div>
+
+        <div class="cart-list" id="cart-list">
+          <div class="cart-empty">Tap an item to add it to the receipt.</div>
+        </div>
+
+        <div class="total-bar">
+          <span id="total-qty-label">TOTAL (0)</span>
+          <span id="total-amt-label">₱0.00</span>
+        </div>
+
+        <div id="payment-section">
+          <div class="quick-tenders">
+            <button type="button" class="qt-btn" onclick="quickTender('exactCash')">Exact Cash</button>
+            <button type="button" class="qt-btn" onclick="quickTender('exactGcash')">Exact GCash</button>
+            <button type="button" class="qt-btn" onclick="quickTender('cash500')">₱500 Cash</button>
+            <button type="button" class="qt-btn" onclick="quickTender('cash1000')">₱1,000 Cash</button>
+          </div>
+
+          <div class="pay-grid">
+            <div class="pay-box">
+              <label>CASH</label>
+              <input type="number" step="0.01" min="0" id="pay-cash" placeholder="0.00" oninput="recalcTotals()">
+            </div>
+            <div class="pay-box">
+              <label>GCASH</label>
+              <input type="number" step="0.01" min="0" id="pay-gcash" placeholder="0.00" oninput="recalcTotals()">
+            </div>
+            <div class="pay-box">
+              <label>CREDIT CARD</label>
+              <input type="number" step="0.01" min="0" id="pay-card" placeholder="0.00" oninput="recalcTotals()">
+            </div>
+            <div class="pay-box">
+              <label>BANK TRANSFER</label>
+              <input type="number" step="0.01" min="0" id="pay-bank" placeholder="0.00" oninput="recalcTotals()">
+            </div>
+            <div class="pay-box" style="grid-column:1/-1;">
+              <label>CREDIT (UTANG / CHARGE)</label>
+              <input type="number" step="0.01" min="0" id="pay-credit" placeholder="0.00" oninput="recalcTotals()">
+            </div>
+          </div>
+
+          <div class="sukli-bar" id="sukli-bar">
+            <span id="sukli-label">Change (Sukli)</span>
+            <span id="sukli-val">₱0.00</span>
+          </div>
+
+          <div class="field-row">
+            <div class="field-label"><span>Remarks (Optional)</span></div>
+            <input type="text" id="tx-remarks" class="field-input" placeholder="Optional note...">
+          </div>
+
+          <div class="cart-actions">
+            <button type="button" class="btn-clear" onclick="clearCart()">Clear</button>
+            <button type="button" class="btn-save" id="btn-save" onclick="saveSale()">Complete & Save</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-last-receipt hidden" id="btn-last-receipt" onclick="openLastReceipt()">
+          🧾 View Last Receipt
+        </button>
+
+        <div class="version-footer">Flavored Cut (Kaon Ta) POS • v2.0</div>
+      </aside>
+    </main>
+
+    <!-- SALES HISTORY VIEW -->
+    <section id="view-history" class="history-wrap hidden">
+      <div class="history-card">
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label>Start Date</label>
+            <input type="date" id="hist-start" class="field-input">
+          </div>
+          <div class="filter-group">
+            <label>End Date</label>
+            <input type="date" id="hist-end" class="field-input">
+          </div>
+          <button type="button" class="pill-tab active" style="background:var(--primary); color:#fff; min-height:42px;" onclick="loadHistory()">Filter</button>
+        </div>
+
+        <div class="summary-strip" id="history-summary"></div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>TRANS #</th>
+                <th>DATE</th>
+                <th>TIME</th>
+                <th>CLIENT</th>
+                <th>TOTAL</th>
+                <th>CASH</th>
+                <th>GCASH</th>
+                <th>OTHER</th>
+                <th>SUKLI</th>
+                <th>BY</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="history-body">
+              <tr><td colspan="12" style="text-align:center; padding:18px; color:var(--muted);">Loading history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="version-footer">Flavored Cut (Kaon Ta) POS • v2.0</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== RECEIPT MODAL (58mm THERMAL) ===== -->
+  <div id="receipt-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div id="receipt-area"></div>
+      <div class="rc-note">No Bluetooth printer? Take a screenshot of this receipt before closing.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-clear" onclick="closeModal('receipt-modal')">Close</button>
+        <button type="button" class="btn-save" onclick="window.print()">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VOID MODAL (ADMIN ONLY) ===== -->
+  <div id="void-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 class="modal-title" id="void-modal-title">Void Transaction</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">Voiding keeps the audit record and forces staff to redo the transaction. Remarks are mandatory.</p>
+      <div class="field-row">
+        <div class="field-label"><span>Reason / Remarks *</span></div>
+        <textarea id="void-remarks" class="field-input" rows="3" placeholder="Enter reason for voiding..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-clear" onclick="closeModal('void-modal')">Cancel</button>
+        <button type="button" class="btn-exit" style="border-radius:10px; min-height:44px;" id="btn-confirm-void" onclick="confirmVoid()">Confirm VOID</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REGISTER CLIENT MODAL (ADMIN ONLY) ===== -->
+  <div id="client-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 class="modal-title">Register New Client</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">Saves a zero-value <code>TYPE: REGISTER</code> row so cashiers can select this client without affecting sales totals.</p>
+      <div class="field-row">
+        <div class="field-label"><span>Client Name *</span></div>
+        <input type="text" id="new-client-name" class="field-input" placeholder="e.g. JUAN DELA CRUZ">
+      </div>
+      <div class="field-row">
+        <div class="field-label"><span>Remarks</span></div>
+        <input type="text" id="new-client-remarks" class="field-input" placeholder="Background check / notes">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-clear" onclick="closeModal('client-modal')">Cancel</button>
+        <button type="button" class="btn-save" id="btn-confirm-client" onclick="confirmRegisterClient()">Save Client</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // Embedded Google Apps Script Web App URL (/exec)
+    const API_URL = "https://script.google.com/macros/s/AKfycbygHYXINF0x3STqzLVZ_zh4SMXk4B0bi__USdkX-GCpSygEie0PP00V4i7xxMb2e4Oq/exec";
+    const STORAGE_KEY = "fc_kaonta_pos_session_v2";
+
+    let pinBuffer = "";
+    let session = null;
+    let catalogItems = [];
+    let selectedCategory = "ALL";
+    let cart = [];
+    let lastReceiptData = null;
+    let pendingVoidTransId = null;
+
+    // ===== API WRAPPER (GitHub Pages POST text/plain to avoid CORS preflight) =====
+    async function callApi(action, extraData = {}) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...extraData })
+      });
+      if (!res.ok) throw new Error("Network error (" + res.status + ")");
+      return await res.json();
+    }
+
+    // ===== HELPERS =====
+    function peso(n) {
+      return "₱" + Number(n || 0).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function showToast(msg, type = "") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + type;
+      setTimeout(() => { el.className = "toast hidden"; }, 3200);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function todayISO() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function isoToMMDDYYYY(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${m}-${d}-${y}`;
+    }
+
+    // ===== LOGIN KEYPAD =====
+    function updateDots() {
+      const dots = document.querySelectorAll("#pin-dots .pin-dot");
+      dots.forEach((d, idx) => d.classList.toggle("filled", idx < pinBuffer.length));
+    }
+
+    function pressDigit(num) {
+      if (pinBuffer.length >= 6) return;
+      document.getElementById("login-error").textContent = "";
+      pinBuffer += num;
+      updateDots();
+      if (pinBuffer.length === 6) submitPin();
+    }
+
+    function backspacePin() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updateDots();
+    }
+
+    function clearPin() {
+      pinBuffer = "";
+      document.getElementById("login-error").textContent = "";
+      updateDots();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("login-screen").classList.contains("hidden")) return;
+      if (/^\d$/.test(e.key)) pressDigit(e.key);
+      else if (e.key === "Backspace") backspacePin();
+      else if (e.key === "Escape") clearPin();
+      else if (e.key === "Enter") submitPin();
+    });
+
+    async function submitPin() {
+      if (pinBuffer.length !== 6) {
+        document.getElementById("login-error").textContent = "Please enter all 6 digits.";
+        return;
+      }
+      const btn = document.getElementById("btn-login");
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      try {
+        const res = await callApi("loginWithPin", { pin: pinBuffer });
+        if (!res.ok) {
+          document.getElementById("login-error").textContent = res.message || "Invalid PIN.";
+          pinBuffer = "";
+          updateDots();
+          return;
+        }
+        session = res.user;
+        if (document.getElementById("remember-me").checked) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+        enterApp();
+      } catch (err) {
+        document.getElementById("login-error").textContent = "Connection error. Please try again.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login";
+      }
+    }
+
+    function logout() {
+      session = null;
+      pinBuffer = "";
+      cart = [];
+      localStorage.removeItem(STORAGE_KEY);
+      updateDots();
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    function enterApp() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      document.getElementById("user-badge").textContent = `${session.name} (${session.role})`;
+      document.getElementById("tx-date").value = todayISO();
+      document.getElementById("hist-start").value = todayISO();
+      document.getElementById("hist-end").value = todayISO();
+
+      const isAdmin = session.role === "ADMIN";
+      const isReadOnly = session.role === "ADMIN" || session.role === "OWNER";
+      document.getElementById("btn-add-client").classList.toggle("hidden", !isAdmin);
+      document.getElementById("btn-save").disabled = isReadOnly;
+      document.getElementById("btn-save").textContent = isReadOnly ? `${session.role} (View Only)` : "Complete & Save";
+
+      switchTab("pos");
+      loadInitialData();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tab-pos").classList.toggle("active", tab === "pos");
+      document.getElementById("tab-history").classList.toggle("active", tab === "history");
+      document.getElementById("view-pos").classList.toggle("hidden", tab !== "pos");
+      document.getElementById("view-history").classList.toggle("hidden", tab !== "history");
+      if (tab === "history") loadHistory();
+    }
+
+    // ===== LOAD CATALOG & INITIAL DATA =====
+    async function loadInitialData() {
+      try {
+        const res = await callApi("getInitialData", { session });
+        if (!res.ok) { showToast(res.message || "Failed to load data.", "error"); return; }
+
+        catalogItems = res.items || [];
+        document.getElementById("header-receipt").textContent = `Receipt #${res.nextTrans}`;
+        document.getElementById("cart-receipt-no").textContent = `Receipt #${res.nextTrans}`;
+        document.getElementById("my-today-badge").textContent = `My Today: ${peso(res.myTodayTotal)}`;
+
+        // Populate clients
+        const sel = document.getElementById("tx-client");
+        sel.innerHTML = "";
+        (res.clients || ["WALK-IN"]).forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          if (c === "WALK-IN") opt.selected = true;
+          sel.appendChild(opt);
+        });
+
+        renderCategories();
+        renderItems();
+      } catch (err) {
+        showToast("Could not connect to server. Tap ↻ to retry.", "error");
+      }
+    }
+
+    function renderCategories() {
+      const cats = ["ALL", ...new Set(catalogItems.map(i => i.category))];
+      const wrap = document.getElementById("cat-pills");
+      wrap.innerHTML = "";
+      cats.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cat-pill" + (selectedCategory === c ? " active" : "");
+        b.textContent = c;
+        b.onclick = () => { selectedCategory = c; renderCategories(); renderItems(); };
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderItems() {
+      const q = document.getElementById("item-search").value.trim().toLowerCase();
+      const grid = document.getElementById("item-grid");
+      const filtered = catalogItems.filter(it => {
+        const matchCat = selectedCategory === "ALL" || it.category === selectedCategory;
+        const matchQ = !q || it.name.toLowerCase().includes(q) || it.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--muted);">No items found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = "";
+      filtered.forEach(it => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div>
+            <div class="item-cat">${it.category}</div>
+            <div class="item-name">${it.name}</div>
+          </div>
+          <div>
+            <div class="item-price">${peso(it.price)}</div>
+            <div class="item-stock ${it.stock <= 0 ? 'low' : ''}">Stock: ${Number(it.stock).toLocaleString()}</div>
+          </div>
+          <button type="button" class="btn-add">+ Add</button>
+        `;
+        card.querySelector(".btn-add").onclick = () => addToCart(it);
+        grid.appendChild(card);
+      });
+    }
+
+    // ===== CART LOGIC =====
+    function addToCart(it) {
+      const existing = cart.find(c => c.name === it.name);
+      if (existing) existing.qty += 1;
+      else cart.push({ name: it.name, price: it.price, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      ["pay-cash", "pay-gcash", "pay-card", "pay-bank", "pay-credit", "tx-remarks"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      renderCart();
+    }
+
+    function renderCart() {
+      const wrap = document.getElementById("cart-list");
+      if (cart.length === 0) {
+        wrap.innerHTML = `<div class="cart-empty">Tap an item to add it to the receipt.</div>`;
+      } else {
+        wrap.innerHTML = "";
+        cart.forEach((it, idx) => {
+          const row = document.createElement("div");
+          row.className = "cart-row";
+          row.innerHTML = `
+            <div>
+              <div class="cart-row-name">${it.name}</div>
+              <div class="cart-row-sub">${peso(it.price)} each</div>
+            </div>
+            <div class="qty-ctrl">
+              <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+              <span class="qty-val">${it.qty}</span>
+              <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+            </div>
+            <div class="cart-row-amt">${peso(it.qty * it.price)}</div>
+          `;
+          wrap.appendChild(row);
+        });
+      }
+      recalcTotals();
+    }
+
+    function getCartTotals() {
+      let qty = 0, total = 0;
+      cart.forEach(it => { qty += it.qty; total += it.qty * it.price; });
+      return { qty, total };
+    }
+
+    function getPayInputs() {
+      const v = id => Number(document.getElementById(id).value || 0);
+      return {
+        cash: v("pay-cash"),
+        gcash: v("pay-gcash"),
+        card: v("pay-card"),
+        bank: v("pay-bank"),
+        credit: v("pay-credit")
+      };
+    }
+
+    function quickTender(mode) {
+      const { total } = getCartTotals();
+      ["pay-cash", "pay-gcash", "pay-card", "pay-bank", "pay-credit"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      if (mode === "exactCash") document.getElementById("pay-cash").value = total.toFixed(2);
+      else if (mode === "exactGcash") document.getElementById("pay-gcash").value = total.toFixed(2);
+      else if (mode === "cash500") document.getElementById("pay-cash").value = "500";
+      else if (mode === "cash1000") document.getElementById("pay-cash").value = "1000";
+      recalcTotals();
+    }
+
+    function recalcTotals() {
+      const { qty, total } = getCartTotals();
+      document.getElementById("total-qty-label").textContent = `TOTAL (${qty})`;
+      document.getElementById("total-amt-label").textContent = peso(total);
+
+      const p = getPayInputs();
+      const paid = p.cash + p.gcash + p.card + p.bank + p.credit;
+      const diff = paid - total;
+      const bar = document.getElementById("sukli-bar");
+      const lbl = document.getElementById("sukli-label");
+      const val = document.getElementById("sukli-val");
+
+      if (paid === 0 || diff >= 0) {
+        bar.classList.remove("short");
+        lbl.textContent = "Change (Sukli)";
+        val.textContent = peso(Math.max(0, diff));
+      } else {
+        bar.classList.add("short");
+        lbl.textContent = "Balance Due";
+        val.textContent = peso(Math.abs(diff));
+      }
+    }
+
+    // ===== SAVE SALE =====
+    async function saveSale() {
+      if (cart.length === 0) { showToast("Add at least one item first.", "error"); return; }
+      const { total } = getCartTotals();
+      const payments = getPayInputs();
+      const paid = payments.cash + payments.gcash + payments.card + payments.bank + payments.credit;
+      if (paid <= 0) payments.cash = total; // Default to exact cash if blank
+
+      const btn = document.getElementById("btn-save");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const res = await callApi("saveTransaction", {
+          session,
+          payload: {
+            date: isoToMMDDYYYY(document.getElementById("tx-date").value),
+            client: document.getElementById("tx-client").value || "WALK-IN",
+            remarks: document.getElementById("tx-remarks").value.trim(),
+            items: cart,
+            payments
+          }
+        });
+        if (!res.ok) { showToast(res.message || "Save failed.", "error"); return; }
+
+        lastReceiptData = res.receipt;
+        document.getElementById("btn-last-receipt").classList.remove("hidden");
+        renderReceiptModal(res.receipt);
+        clearCart();
+        showToast("Sale saved! Receipt #" + res.receipt.transId, "success");
+        loadInitialData();
+      } catch (err) {
+        showToast("Network error while saving. Please retry.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Complete & Save";
+      }
+    }
+
+    // ===== RECEIPT MODAL =====
+    function renderReceiptModal(r) {
+      const itemsHtml = (r.items || []).map(it => `
+        <div class="rc-row">
+          <span>${it.qty}x ${it.name}</span>
+          <span>${Number(it.amount).toFixed(2)}</span>
+        </div>
+      `).join("");
+
+      const p = r.payments || {};
+      let payHtml = "";
+      if (p.cash > 0) payHtml += `<div class="rc-row"><span>CASH</span><span>${p.cash.toFixed(2)}</span></div>`;
+      if (p.gcash > 0) payHtml += `<div class="rc-row"><span>GCASH</span><span>${p.gcash.toFixed(2)}</span></div>`;
+      if (p.card > 0) payHtml += `<div class="rc-row"><span>CARD</span><span>${p.card.toFixed(2)}</span></div>`;
+      if (p.bank > 0) payHtml += `<div class="rc-row"><span>BANK</span><span>${p.bank.toFixed(2)}</span></div>`;
+      if (p.credit > 0) payHtml += `<div class="rc-row"><span>CREDIT</span><span>${p.credit.toFixed(2)}</span></div>`;
+
+      document.getElementById("receipt-area").innerHTML = `
+        <div class="rc-center rc-bold" style="font-size:14px;">FLAVORED CUT (KAON TA)</div>
+        <div class="rc-center">${r.branch || "MAIN"}</div>
+        <div class="rc-hr"></div>
+        <div class="rc-row"><span>TRANS:</span><span class="rc-bold">#${r.transId}</span></div>
+        <div class="rc-row"><span>DATE:</span><span>${r.date}</span></div>
+        <div class="rc-row"><span>TIME:</span><span>${r.time || ""}</span></div>
+        <div class="rc-row"><span>CLIENT:</span><span>${r.client}</span></div>
+        <div class="rc-row"><span>CASHIER:</span><span>${r.cashier || ""}</span></div>
+        ${r.status === "VOID" ? `<div class="rc-center rc-bold" style="color:#c62828; margin-top:4px;">*** VOIDED ***</div>` : ""}
+        <div class="rc-hr"></div>
+        ${itemsHtml}
+        <div class="rc-hr"></div>
+        <div class="rc-row rc-bold" style="font-size:14px;"><span>TOTAL (${r.totalQty})</span><span>₱${Number(r.totalAmount).toFixed(2)}</span></div>
+        ${payHtml}
+        <div class="rc-row"><span>TOTAL PAID</span><span>₱${Number(r.totalPaid).toFixed(2)}</span></div>
+        <div class="rc-row rc-bold"><span>CHANGE (SUKLI)</span><span>₱${Number(r.change).toFixed(2)}</span></div>
+        <div class="rc-hr"></div>
+        <div class="rc-center">Thank you for your order!</div>
+      `;
+      openModal("receipt-modal");
+    }
+
+    function openLastReceipt() {
+      if (lastReceiptData) renderReceiptModal(lastReceiptData);
+    }
+
+    // ===== SALES HISTORY =====
+    async function loadHistory() {
+      const tbody = document.getElementById("history-body");
+      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:18px;">Loading...</td></tr>`;
+      try {
+        const res = await callApi("getSalesHistory", {
+          session,
+          startDate: isoToMMDDYYYY(document.getElementById("hist-start").value),
+          endDate: isoToMMDDYYYY(document.getElementById("hist-end").value)
+        });
+        if (!res.ok) { showToast(res.message || "Failed to load history.", "error"); return; }
+
+        const rows = res.records || [];
+        let totSales = 0, totCash = 0, totGcash = 0, totOther = 0;
+        rows.forEach(r => {
+          if (r.status === "VOID") return;
+          totSales += r.totalAmount;
+          totCash += r.netCash;
+          totGcash += r.gcash;
+          totOther += (r.card + r.bank + r.credit);
+        });
+
+        document.getElementById("history-summary").innerHTML = `
+          <div class="stat-card"><div class="stat-label">Active Sales</div><div class="stat-val">${peso(totSales)}</div></div>
+          <div class="stat-card"><div class="stat-label">Net Cash</div><div class="stat-val">${peso(totCash)}</div></div>
+          <div class="stat-card"><div class="stat-label">GCash</div><div class="stat-val">${peso(totGcash)}</div></div>
+          <div class="stat-card"><div class="stat-label">Card / Bank / Credit</div><div class="stat-val">${peso(totOther)}</div></div>
+        `;
+
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:18px; color:var(--muted);">No transactions in selected date range.</td></tr>`;
+          return;
+        }
+
+        const isAdmin = session.role === "ADMIN";
+        tbody.innerHTML = rows.map(r => {
+          const other = r.card + r.bank + r.credit;
+          const voidBtn = (isAdmin && r.status !== "VOID")
+            ? `<button type="button" class="btn-tbl btn-tbl-void" onclick="openVoidModal('${r.transId}')">VOID</button>`
+            : "";
+          return `
+            <tr>
+              <td><strong>#${r.transId}</strong></td>
+              <td>${r.date}</td>
+              <td>${r.time}</td>
+              <td>${r.client}</td>
+              <td><strong>${peso(r.totalAmount)}</strong></td>
+              <td>${peso(r.cash)}</td>
+              <td>${peso(r.gcash)}</td>
+              <td>${peso(other)}</td>
+              <td>${peso(r.change)}</td>
+              <td>${r.encodedBy}</td>
+              <td><span class="${r.status === 'VOID' ? 'badge-void' : 'badge-active'}">${r.status}</span></td>
+              <td>
+                <button type="button" class="btn-tbl btn-tbl-view" onclick="viewReceiptById('${r.transId}')">View</button>
+                ${voidBtn}
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:var(--danger); padding:18px;">Error loading history.</td></tr>`;
+      }
+    }
+
+    async function viewReceiptById(transId) {
+      try {
+        const res = await callApi("getLastReceipt", { session, transId });
+        if (!res.ok) { showToast(res.message || "Receipt not found.", "error"); return; }
+        renderReceiptModal(res.receipt);
+      } catch (err) {
+        showToast("Could not fetch receipt.", "error");
+      }
+    }
+
+    // ===== ADMIN: VOID =====
+    function openVoidModal(transId) {
+      pendingVoidTransId = transId;
+      document.getElementById("void-modal-title").textContent = `Void Receipt #${transId}`;
+      document.getElementById("void-remarks").value = "";
+      openModal("void-modal");
+    }
+
+    async function confirmVoid() {
+      const remarks = document.getElementById("void-remarks").value.trim();
+      if (!remarks) { showToast("Remarks are required to void.", "error"); return; }
+
+      const btn = document.getElementById("btn-confirm-void");
+      btn.disabled = true;
+      btn.textContent = "Voiding...";
+      try {
+        const res = await callApi("voidTransaction", { session, transId: pendingVoidTransId, remarks });
+        if (!res.ok) { showToast(res.message || "Void failed.", "error"); return; }
+        closeModal("void-modal");
+        showToast(res.message, "success");
+        loadHistory();
+        loadInitialData();
+      } catch (err) {
+        showToast("Network error during void.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirm VOID";
+      }
+    }
+
+    // ===== ADMIN: REGISTER CLIENT =====
+    function openClientModal() {
+      document.getElementById("new-client-name").value = "";
+      document.getElementById("new-client-remarks").value = "";
+      openModal("client-modal");
+    }
+
+    async function confirmRegisterClient() {
+      const clientName = document.getElementById("new-client-name").value.trim();
+      const remarks = document.getElementById("new-client-remarks").value.trim();
+      if (!clientName) { showToast("Client name is required.", "error"); return; }
+
+      const btn = document.getElementById("btn-confirm-client");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const res = await callApi("registerClient", { session, clientName, remarks });
+        if (!res.ok) { showToast(res.message || "Failed to register client.", "error"); return; }
+        closeModal("client-modal");
+        showToast(res.message, "success");
+        loadInitialData();
+      } catch (err) {
+        showToast("Network error.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Client";
+      }
+    }
+
+    // ===== AUTO-RESTORE SAVED SESSION (IF REMEMBER ME WAS CHECKED) =====
+    (function init() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          session = JSON.parse(saved);
+          if (session && session.pin) enterApp();
+        }
+      } catch (e) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    })();
+  </script>
+</body>
+</html>
